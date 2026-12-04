@@ -1,0 +1,2 @@
+/third_party/lzma2606/** -text
+/patches/lzma/*.patch -text
