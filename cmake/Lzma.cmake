@@ -1,5 +1,0 @@
-set(lzma_dir "${CMAKE_CURRENT_SOURCE_DIR}/third_party/lzma2606/C")
-set(lzma_namespace "${CMAKE_CURRENT_SOURCE_DIR}/src/lzma_namespace.h")
-add_library(savedata_lzma OBJECT "${lzma_dir}/LzmaEnc.c" "${lzma_dir}/LzmaDec.c" "${lzma_dir}/LzFind.c")
-target_compile_definitions(savedata_lzma PRIVATE Z7_ST SAVEDATA_LZMA_SCALAR)
-savedata_vendor(savedata_lzma "${lzma_namespace}")

@@ -1,1 +1,0 @@
-../../348864/avx/vec_reduce_asm.q

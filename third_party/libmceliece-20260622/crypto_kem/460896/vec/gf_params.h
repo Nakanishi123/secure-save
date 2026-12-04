@@ -1,1 +1,0 @@
-../avx/gf_params.h

@@ -10,31 +10,15 @@ namespace savedata {
 using Byte = std::uint8_t;
 using Bytes = std::vector<Byte>;
 using ByteView = std::span<const Byte>;
-using MutableByteView = std::span<Byte>;
-using RandomCallback = bool (*)(void* context, Byte* output, std::size_t size);
 
-struct RandomSource {
-    // Fill all requested bytes from a CSPRNG. Return false on failure.
-    RandomCallback callback = nullptr;
-    void* context = nullptr;
-};
+inline constexpr std::size_t key_size = 32;
+inline constexpr std::size_t seed_size = 24;
+inline constexpr std::size_t encrypted_overhead = 40;
 
-struct KeyPair {
-    Bytes public_key;
-    Bytes secret_key;
-};
+// Supply a dedicated key and a fresh CSPRNG-generated seed for each encryption with that key.
+[[nodiscard]] Bytes encrypt(ByteView data, ByteView key, ByteView seed);
 
-struct EncodeOptions {
-    int compression_level = 5;
-};
-
-struct DecodeOptions {
-    std::size_t max_output_size = 64 * 1024 * 1024;
-};
-
-[[nodiscard]] KeyPair generate_keypair(RandomSource random);
-[[nodiscard]] Bytes encode(ByteView data, ByteView public_key, RandomSource random,
-                           const EncodeOptions& options = {});
-[[nodiscard]] Bytes decode(ByteView data, ByteView secret_key, const DecodeOptions& options = {});
+// Throws std::invalid_argument on size errors and std::runtime_error on MAC failure.
+[[nodiscard]] Bytes decrypt(ByteView encrypted_data, ByteView key);
 
 }  // namespace savedata
