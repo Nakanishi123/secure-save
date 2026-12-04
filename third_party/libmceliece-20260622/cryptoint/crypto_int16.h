@@ -9,7 +9,7 @@
 #define crypto_int16_unsigned uint16_t
 
 #define crypto_int16_optblocker mceliece_int16_optblocker
-extern volatile crypto_int16 crypto_int16_optblocker;
+extern const volatile crypto_int16 crypto_int16_optblocker;
 
 __attribute__((unused))
 static inline

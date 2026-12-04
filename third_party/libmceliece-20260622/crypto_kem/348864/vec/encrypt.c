@@ -17,7 +17,7 @@
 #include "util.h"
 #include "params.h"
 #include "crypto_sort_int16.h"
-#include "randombytes.h"
+#include "monocypher.h"
 
 #include <stdint.h>
 #include <string.h>
@@ -38,7 +38,7 @@ static inline crypto_uint16 uint16_is_smaller_declassify(uint16_t t,uint16_t u)
 }
 
 /* output: e, an error vector of weight t */
-static void gen_e(unsigned char *e)
+static int gen_e(unsigned char *e, savedata_mceliece_random_fn random, void *context)
 {
 	int i, j, count;
 
@@ -54,7 +54,12 @@ static void gen_e(unsigned char *e)
 
 	while (1)
 	{
-		randombytes(buf.bytes, sizeof(buf));
+		if (random(context, buf.bytes, sizeof(buf)) != 0)
+		{
+			crypto_wipe(&buf, sizeof(buf));
+			crypto_wipe(ind, sizeof(ind));
+			return -1;
+		}
 
 		for (i = 0; i < SYS_T*2; i++)
 			buf.nums[i] = load_gf(buf.bytes + i*2);
@@ -87,6 +92,10 @@ static void gen_e(unsigned char *e)
 		crypto_uint16_store(indbytes+2*j,ind[j]);
 
 	crypto_xof_bitwrite16(e,SYS_N/8,indbytes,2*SYS_T);
+	crypto_wipe(&buf, sizeof(buf));
+	crypto_wipe(ind, sizeof(ind));
+	crypto_wipe(indbytes, sizeof(indbytes));
+	return 0;
 }
 
 /* input: public key pk, error vector e */
@@ -129,11 +138,15 @@ static void syndrome(unsigned char *s, const unsigned char *pk, unsigned char *e
 
 		s[ i/8 ] ^= (b << (i%8));
 	}
+	crypto_wipe(eword, sizeof(eword));
 }
 
-void pke_encrypt(unsigned char *s, const unsigned char *pk, unsigned char *e)
+int pke_encrypt(unsigned char *s, const unsigned char *pk, unsigned char *e,
+                savedata_mceliece_random_fn random, void *context)
 {
-	gen_e(e);
+	if (gen_e(e, random, context) != 0)
+		return -1;
 	syndrome(s, pk, e);
+	return 0;
 }
 

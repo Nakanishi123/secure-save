@@ -3,6 +3,7 @@
 #include <inttypes.h>
 #include <string.h>
 #include "crypto_xof.h"
+#include "monocypher.h"
 
 static inline uint64_t ROL(uint64_t x,int b)
 {
@@ -62,4 +63,7 @@ void crypto_xof(
     for (i = 0;i < hlen;++i)
       h[i] = state[i/8]>>(8*(i%8));
   }
+
+  crypto_wipe(t,sizeof t);
+  crypto_wipe(state,sizeof state);
 }

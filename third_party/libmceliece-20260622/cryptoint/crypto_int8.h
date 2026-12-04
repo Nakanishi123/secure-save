@@ -9,7 +9,7 @@
 #define crypto_int8_unsigned uint8_t
 
 #define crypto_int8_optblocker mceliece_int8_optblocker
-extern volatile crypto_int8 crypto_int8_optblocker;
+extern const volatile crypto_int8 crypto_int8_optblocker;
 
 __attribute__((unused))
 static inline

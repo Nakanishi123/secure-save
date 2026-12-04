@@ -2,4 +2,4 @@
 /* cryptoint 20250414 (plus __FILC__ tweak) */
 #include "crypto_uint16.h"
 
-volatile crypto_uint16_signed crypto_uint16_signed_optblocker = 0;
+const volatile crypto_uint16_signed crypto_uint16_signed_optblocker = 0;

@@ -10,6 +10,7 @@
 // linker use vec_mul vec_sq vec_inv
 
 #include "decrypt.h"
+#include "monocypher.h"
 
 #include "params.h"
 #include "fft_tr.h"
@@ -60,6 +61,10 @@ static void scaling(vec out[][GFBITS], vec inv[][GFBITS], const unsigned char *s
 	for (i = 0; i < 64; i++)
 	for (j = 0; j < GFBITS; j++)
 		out[i][j] = inv[i][j] & recv[i];
+
+	crypto_wipe(irr_int, sizeof(irr_int));
+	crypto_wipe(eval, sizeof(eval));
+	crypto_wipe(tmp, sizeof(tmp));
 }
 
 static void preprocess(vec *recv, const unsigned char *s)
@@ -87,6 +92,8 @@ static void postprocess(unsigned char * e, vec * err)
 
 	for (i = 0; i < SYS_N/8; i++)
 		e[i] = error8[i];
+
+	crypto_wipe(error8, sizeof(error8));
 }
 
 static void scaling_inv(vec out[][GFBITS], vec inv[][GFBITS], vec *recv)
@@ -186,6 +193,14 @@ int decrypt(unsigned char *e, const unsigned char *sk, const unsigned char *s)
 
 	check_weight = weight_check(e, error);
 
+	crypto_wipe(inv, sizeof(inv));
+	crypto_wipe(scaled, sizeof(scaled));
+	crypto_wipe(eval, sizeof(eval));
+	crypto_wipe(error, sizeof(error));
+	crypto_wipe(s_priv, sizeof(s_priv));
+	crypto_wipe(s_priv_cmp, sizeof(s_priv_cmp));
+	crypto_wipe(locator, sizeof(locator));
+	crypto_wipe(recv, sizeof(recv));
 	return 1 - (check_synd & check_weight);
 }
 

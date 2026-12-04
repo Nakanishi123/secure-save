@@ -9,7 +9,7 @@
 #define crypto_uint64_signed int64_t
 
 #define crypto_uint64_signed_optblocker mceliece_uint64_signed_optblocker
-extern volatile crypto_uint64_signed crypto_uint64_signed_optblocker;
+extern const volatile crypto_uint64_signed crypto_uint64_signed_optblocker;
 
 __attribute__((unused))
 static inline

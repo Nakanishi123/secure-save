@@ -7,8 +7,8 @@
 // linker use gf_iszero gf_mul gf_inv GF_mul
 
 #include "sk_gen.h"
+#include "monocypher.h"
 
-#include "randombytes.h"
 #include "controlbits.h"
 #include "params.h"
 #include "util.h"
@@ -61,6 +61,7 @@ int genpoly_gen(gf *out, gf *f)
 
 		if ( gf_is_zero_declassify(mat[ j ][ j ]) ) // return if not systematic
 		{
+			crypto_wipe(mat, sizeof(mat));
 			return -1;
 		}
 
@@ -84,6 +85,7 @@ int genpoly_gen(gf *out, gf *f)
 	for (i = 0; i < SYS_T; i++)
 		out[i] = mat[ SYS_T ][ i ];
 
+	crypto_wipe(mat, sizeof(mat));
 	return 0;
 }
 

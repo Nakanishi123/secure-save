@@ -11,6 +11,7 @@
 // linker use fft vec_inv vec_mul
 
 #include "pk_gen.h"
+#include "monocypher.h"
 
 #include "controlbits.h"
 #include "crypto_sort_int64.h"
@@ -81,8 +82,7 @@ static void to_bitslicing_2x(vec out0[][GFBITS], vec out1[][GFBITS], const uint6
 
 int pk_gen(unsigned char * pk, const unsigned char * irr, uint32_t * perm, int16_t * pi)
 {
-	const int nblocks_H = (SYS_N + 63) / 64;
-	const int nblocks_I = (PK_NROWS + 63) / 64;
+	enum { nblocks_H = (SYS_N + 63) / 64, nblocks_I = (PK_NROWS + 63) / 64 };
 	const int block_idx = nblocks_I;
 
 	int i, j, k;
@@ -102,6 +102,7 @@ int pk_gen(unsigned char * pk, const unsigned char * irr, uint32_t * perm, int16
 
 	uint64_t list[1 << GFBITS];
 	uint64_t one_row[ 64 ];
+	int result = -1;
 
 	// compute the inverses 
 
@@ -139,7 +140,7 @@ int pk_gen(unsigned char * pk, const unsigned char * irr, uint32_t * perm, int16
 
 	for (i = 1; i < (1 << GFBITS); i++)
 		if (uint64_is_equal_declassify(list[i-1] >> 31,list[i] >> 31))
-			return -1;
+			goto cleanup;
 
 	to_bitslicing_2x(consts, prod, list);
 
@@ -191,7 +192,7 @@ int pk_gen(unsigned char * pk, const unsigned char * irr, uint32_t * perm, int16
 		mask = crypto_uint64_bitmod_mask(mat[ row ][ i ], j);
                 if ( uint64_is_zero_declassify(mask) ) // return if not systematic
 		{
-			return -1;
+			goto cleanup;
 		}
 
 		for (k = row+1; k < PK_NROWS; k++)
@@ -262,6 +263,18 @@ int pk_gen(unsigned char * pk, const unsigned char * irr, uint32_t * perm, int16
 
 	//
 
-	return 0;
+	result = 0;
+
+cleanup:
+	crypto_wipe(mat, sizeof(mat));
+	crypto_wipe(ops, sizeof(ops));
+	crypto_wipe(irr_int, sizeof(irr_int));
+	crypto_wipe(consts, sizeof(consts));
+	crypto_wipe(eval, sizeof(eval));
+	crypto_wipe(prod, sizeof(prod));
+	crypto_wipe(tmp, sizeof(tmp));
+	crypto_wipe(list, sizeof(list));
+	crypto_wipe(one_row, sizeof(one_row));
+	return result;
 }
 
